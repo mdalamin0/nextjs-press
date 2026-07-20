@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import jwt, { JwtPayload } from "jsonwebtoken";
 
 type LogingState = {
   success: boolean;
@@ -50,12 +51,20 @@ export const loginAction = async (
       sameSite: "lax",
     });
 
+    const decodedToken = jwt.decode(result.data.accessToken) as JwtPayload;
+
+    if (decodedToken.role === "USER") {
+      redirect("/dashboard");
+    } else if (decodedToken.role === "ADMIN") {
+      redirect("/admin-dashboard");
+    } else if (decodedToken.role === "AUTHOR") {
+      redirect("/author-dashboard");
+    }
+
     // redirect("/dashboard", "replace")
-    redirect("/dashboard")
   }
   return result;
 };
-
 
 type RegisterState = {
   success: boolean;
@@ -81,7 +90,10 @@ type RegisterState = {
   };
 };
 
-export const registerAction = async (prevState: RegisterState, formData: FormData) => {
+export const registerAction = async (
+  prevState: RegisterState,
+  formData: FormData,
+) => {
   console.log(prevState, "preve state");
   const name = formData.get("name");
   const email = formData.get("email");
@@ -92,20 +104,20 @@ export const registerAction = async (prevState: RegisterState, formData: FormDat
     name,
     email,
     password,
-    photoUrl
-  }
+    photoUrl,
+  };
 
   const res = await fetch(`${process.env.BACKEND_API_URL}/api/users/register`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
     },
-    body: JSON.stringify(payload)
-  })
+    body: JSON.stringify(payload),
+  });
 
   const result = await res.json();
-  if(result.success){
-     redirect("/login");
+  if (result.success) {
+    redirect("/login");
   }
-  return result
-}
+  return result;
+};
