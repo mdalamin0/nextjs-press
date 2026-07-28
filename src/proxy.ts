@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 import { JwtPayload } from "jsonwebtoken";
 import { jwtUtils } from "./utils/jwt";
 import { getNewAccessToken } from "./service/refreshToken";
+import { getSubscriptionStatus } from "./app/(publicGroup)/_actions/getSubscriptionStatus";
 
 const AUTH_ROUTES = ["/login", "/register"];
 const PUBLIC_ROUTES = ["/", "/news"];
@@ -31,7 +32,7 @@ export async function proxy(request: NextRequest) {
 
   if (!decodedAccessToken?.success && decodedRefreshToken?.success) {
     const result = await getNewAccessToken();
-    
+
     if (result.success) {
       const newAccessToken = result.data.accessToken;
       cookieStore.set("accessToken", newAccessToken, {
@@ -78,7 +79,9 @@ export async function proxy(request: NextRequest) {
   );
 
   if (!accessToken && !isPublicRoute && !isAuthRoute) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("redirectTo", pathname);
+    return NextResponse.redirect(loginUrl);
   }
 
   //  Authentication: Role based access controll.
@@ -92,12 +95,21 @@ export async function proxy(request: NextRequest) {
   ) {
     return NextResponse.redirect(new URL("/not-found", request.url));
   }
+
+  if (pathname === "/premium") {
+    const statusResult = await getSubscriptionStatus();
+
+    const isActive = Boolean(
+      statusResult?.success && statusResult.data?.isSubscrived,
+    );
+
+    if (!isActive) {
+      return NextResponse.redirect(new URL("/payment", request.url));
+    }
+  }
   // return NextResponse.redirect(new URL("/", request.url));
   return NextResponse.next();
 }
-
-// Alternatively, you can use a default export:
-// export default function proxy(request: NextRequest) { ... }
 
 export const config = {
   // matcher: ["/dashboard/:path*", "/admin-dashboard/:path*"],

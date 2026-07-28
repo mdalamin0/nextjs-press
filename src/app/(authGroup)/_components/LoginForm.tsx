@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,22 +6,29 @@ import { loginAction } from "../_actions/authActions";
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 // import { useRouter } from "next/navigation";
 
 const LoginForm = () => {
-  const [state, action, pending] = useActionState(loginAction, false);
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get("redirectTo") ?? "";
+
+  const [state, action, pending] = useActionState(
+    loginAction.bind(null, redirectTo),
+    false,
+  );
   // const router = useRouter() // for client side redirect
 
   useEffect(() => {
-    if(!state) return
+    if (!state) return;
     // if(state.success){
     //   // toast.success(state.message || "Logged in successfull!");
     //   // router.push("/dashboard")
     // }
-    if(!state.success){
-      toast.error(state.message || "Loging failed!")
+    if (!state.success) {
+      toast.error(state.message || "Loging failed!");
     }
-  }, [state])
+  }, [state]);
 
   return (
     <form action={action} className="mt-10">

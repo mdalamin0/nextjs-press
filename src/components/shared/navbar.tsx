@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { LogOutIcon, MenuIcon, SettingsIcon, UserIcon } from "lucide-react";
+import {
+  LayoutDashboard,
+  LogOutIcon,
+  MenuIcon,
+  SettingsIcon,
+  UserIcon,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -25,59 +31,45 @@ import {
 import { logout } from "@/service/logout";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { NavbarProps } from "@/lib/types";
 
 const navItems = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about" },
   { label: "Services", href: "/services" },
   { label: "Contact", href: "/contact" },
+  { label: "News", href: "/posts" },
+  { label: "Premium", href: "/premium" },
 ];
 
 const userMenuItems = [
+  { label: "Dashboard", icon: LayoutDashboard, action: "dashboard" },
   { label: "Profile", icon: UserIcon, action: "profile" },
   { label: "Settings", icon: SettingsIcon, action: "settings" },
 ];
-
-type IUser = {
-  success: boolean;
-  message: string;
-  data: {
-    profile: {
-      id: string;
-      name: string;
-      email: string;
-      activeStatus: string;
-      role: string;
-      createdAt: string;
-      updatedAt: string;
-      profile: {
-        id: string;
-        profilePhoto: string;
-        bio: string | null;
-        userId: string;
-        createdAt: string;
-        updatedAt: string;
-      };
-    };
-  };
-};
-
-type NavbarProps = {
-  user: IUser;
-};
 
 export function Navbar({ user }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const router = useRouter();
 
   const handleUserMenuAction = async (action: string) => {
+    if (action === "dashboard") {
+      if (user.data.profile.role === "USER") {
+        router.push("/dashboard");
+      } else if (user.data.profile.role === "AUTHOR") {
+        router.push("/author-dashboard");
+      } else if (user.data.profile.role === "ADMIN") {
+        router.push("/admin-dashboard");
+      }
+      return;
+    }
+    
     if (action === "logout") {
       await logout();
-      toast.success("User logged out successfully!")
-      router.push("/login")
+      toast.success("User logged out successfully!");
+      router.push("/login");
     }
   };
-
 
   return (
     <header className="border-b border-border bg-background">
@@ -105,58 +97,58 @@ export function Navbar({ user }: NavbarProps) {
         </div>
 
         <div className="flex items-center gap-1 sm:gap-2">
-        {
-          user.success ? (
-              <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Open user menu">
-                <UserIcon aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel>
-                <span className="flex flex-col gap-1">
-                  <span className="text-sm font-medium text-foreground">
-                    {user.data?.profile.name}
+          {user.success ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Open user menu">
+                  <UserIcon aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>
+                  <span className="flex flex-col gap-1">
+                    <span className="text-sm font-medium text-foreground">
+                      {user.data?.profile.name}
+                    </span>
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {user.data?.profile.email}
+                    </span>
                   </span>
-                  <span className="text-xs font-normal text-muted-foreground">
-                    {user.data?.profile.email}
-                  </span>
-                </span>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                {userMenuItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <DropdownMenuItem
-                      key={item.action}
-                      onClick={() => handleUserMenuAction(item.action)}
-                    >
-                      <Icon />
-                      <span>{item.label}</span>
-                    </DropdownMenuItem>
-                  );
-                })}
-              </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuGroup>
-                <DropdownMenuItem
-                  variant="destructive"
-                  onClick={async () => {
-                    await handleUserMenuAction("logout");
-                  }}
-                >
-                  <LogOutIcon />
-                  <span>Log out</span>
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          ) : <Link href={"/login"}>
-            <Button className="cursor-pointer">Login</Button>
-          </Link>
-        }
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  {userMenuItems.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <DropdownMenuItem
+                        key={item.action}
+                        onClick={() => handleUserMenuAction(item.action)}
+                      >
+                        <Icon />
+                        <span>{item.label}</span>
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={async () => {
+                      await handleUserMenuAction("logout");
+                    }}
+                  >
+                    <LogOutIcon />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Link href={"/login"}>
+              <Button className="cursor-pointer">Login</Button>
+            </Link>
+          )}
 
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger

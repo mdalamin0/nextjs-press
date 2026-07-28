@@ -1,9 +1,24 @@
-import React from 'react';
+import React, { Suspense } from 'react';
+import { PostFormDialog } from '../../_components/PostFormDialog';
+import { MyPostsSkeleton } from '../../_components/MyPostsSkeleton';
+import { MyPostsList } from '../../_components/MyPostsList';
 
 const UserMyPosts = () => {
   return (
-    <div>
-      UserMyPosts
+    <div className="space-y-6 ">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold">My Posts</h1>
+          <p className="text-sm text-muted-foreground">
+            Create and manage your own news posts.
+          </p>
+        </div>
+        <PostFormDialog mode="create" />
+      </div>
+
+      <Suspense fallback={<MyPostsSkeleton />}>
+        <MyPostsList />
+      </Suspense>
     </div>
   );
 };

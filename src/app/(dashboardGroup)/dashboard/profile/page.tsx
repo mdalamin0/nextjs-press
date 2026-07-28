@@ -3,7 +3,7 @@ import React from 'react';
 const UserProfilePage = () => {
   return (
     <div>
-      user UserProfilePage
+      User profile page
     </div>
   );
 };

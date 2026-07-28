@@ -1,0 +1,31 @@
+import { Suspense } from "react";
+import { NewsSkeleton } from "../_components/news/NewsSkeleton";
+import { PublicNewsList } from "../_components/news/PublicNewsList";
+import { NewsSearchBar } from "../_components/news/NewsSearchBar";
+
+const NewsPage = ({
+  searchParams
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) => {
+  
+  return (
+    <div className=" space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold">News</h1>
+          <p className="text-sm text-muted-foreground">
+            Browse the latest published stories.
+          </p>
+        </div>
+        <NewsSearchBar />
+      </div>
+
+      <Suspense fallback={<NewsSkeleton />}>
+        <PublicNewsList searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+};
+
+export default NewsPage;
